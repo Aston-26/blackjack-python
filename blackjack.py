@@ -56,6 +56,8 @@ class Hand:
         self.is_surrendered = False
         self.is_split = False
         self.allow_split = True # this may seem similar to the last attribute but both are necessary
+        self.is_split_aces = False # split aces only receive one more card each (standard casino rule)
+        # maybe investigate how much allowing split aces reduces house edge
 
     def add_card(self, card):
         self.cards.append(card)
@@ -94,6 +96,7 @@ class Hand:
         self.is_surrendered = False
         self.is_split = False
         self.allow_split = True
+        self.is_split_aces = False
 
     def can_split(self, num_player_hands=1, max_hands=2):
         if not self.allow_split:
@@ -206,7 +209,7 @@ class Game:
             current_hand = self.player.hands[hand_index]
             score = current_hand.calculate_score()
             
-            while score < 21:
+            while score < 21 and not current_hand.is_split_aces:
                 if not self.is_simulation:
                     self.display_cards(hand_index)
 
@@ -240,6 +243,11 @@ class Game:
                         new_hand = Hand()
                         current_hand.is_split = True
                         new_hand.is_split = True
+
+                        # split aces only get one more card each, so mark both hands to stop the player from taking any further action on them
+                        if current_hand.cards[0].rank == "Ace":
+                            current_hand.is_split_aces = True
+                            new_hand.is_split_aces = True
 
                         new_hand.add_card(current_hand.cards.pop())
                         current_hand.add_card(self.shoe.draw_card())
