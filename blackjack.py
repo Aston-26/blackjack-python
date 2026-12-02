@@ -102,6 +102,13 @@ class Hand:
             return num_player_hands < max_hands
         return False
 
+    def is_blackjack(self):
+        # a blackjack is 21 with the first two cards, a split hand that reaches 21 with two cards is just 21 and not a blackjack
+        if len(self.cards) == 2 and self.calculate_score() == 21 and not self.is_split:
+            return True
+        else:
+            return False
+
 
 
 class Player:
@@ -283,7 +290,13 @@ class Game:
         for hand in self.player.hands:
             player_score = hand.calculate_score()
 
-            if hand.is_bust or hand.is_surrendered:
+            if hand.is_blackjack() and self.dealer.hand.is_blackjack():
+                results.append("Push")
+            elif hand.is_blackjack():
+                results.append("Player")
+            elif self.dealer.hand.is_blackjack():
+                results.append("Dealer")
+            elif hand.is_bust or hand.is_surrendered:
                 results.append("Dealer")
             elif dealer_score > 21:
                 results.append("Player")
@@ -298,8 +311,15 @@ class Game:
 
     def play_round(self):
         self.setup_game()
-        self.player_turn()
-        self.dealer_turn()
+
+        # check for blackjack before either the player or dealer take their turn, if either has blackjack the round ends immediately
+        if self.player.hands[0].is_blackjack() or self.dealer.hand.is_blackjack():
+            self.dealer.show_all = True
+            if self.is_simulation == False:
+                self.display_cards()
+        else:
+            self.player_turn()
+            self.dealer_turn()
 
         return self.determine_winner()
 
