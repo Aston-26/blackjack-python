@@ -85,14 +85,12 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
     game = Game(rules, player, True)
 
     # consider a dedicated dataclass instead of a dictionary as I add support for tracking more metrics
-    total_hands_played = 0
     results = { "Player": 0,
             "Dealer": 0,
             "Push": 0 }
 
     for _ in range(num_hands):
         round_results = game.play_round()
-        total_hands_played += len(round_results)
 
         for outcome in round_results:
             if outcome == "Player":
@@ -104,7 +102,7 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
 
     # logically these print statements probably dont belong here so I will move them late
     print(f"Rounds played: {num_hands}")
-    print(f"Total hands played: {total_hands_played}")
+    print(f"Total hands played: {sum(results.values())}") # every hand adds 1 to exactly one outcome, so the total is the sum of all outcomes
     return results
 
 
