@@ -32,7 +32,7 @@ def never_bust_strategy(hand, dealer_upcard): # dealer_upcard will not be used, 
 def basic_strategy(hand, dealer_upcard): # this function returns the mathematically optimal move every time
     dealer_card_value = dealer_upcard.get_card_value()
 
-    if hand.can_split() and PAIR_STRATEGY[(hand.cards[0].rank, dealer_card_value)] == "P":
+    if hand.is_pair() and hand.allow_split and PAIR_STRATEGY[(hand.cards[0].rank, dealer_card_value)] == "P":
         return "split" # only considering splitting here, all cases where we hit/stand on a pair are handled later
 
     if hand.is_soft:

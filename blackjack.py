@@ -16,7 +16,7 @@ class Shoe:
     ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"]
     suits = ["Spades", "Hearts", "Diamonds", "Clubs"]
 
-    def __init__(self, deckcount, penetration=0.75):
+    def __init__(self, deckcount, penetration):
         self.deckcount = int(deckcount)
         self.penetration = penetration
         self.cut_card_threshold = round(self.deckcount * 52 * (1 - self.penetration))
@@ -98,12 +98,11 @@ class Hand:
         self.allow_split = True
         self.is_split_aces = False
 
-    def can_split(self, num_player_hands=1, max_hands=4):
-        if not self.allow_split:
-            return False
+    def is_pair(self):
         if len(self.cards) == 2 and self.cards[0].rank == self.cards[1].rank:
-            return num_player_hands < max_hands
-        return False
+            return True
+        else:
+            return False
 
     def is_blackjack(self):
         # a blackjack is 21 with the first two cards, a split hand that reaches 21 with two cards is just 21 and not a blackjack
@@ -131,7 +130,7 @@ class Player:
 
 
 class Dealer:
-    def __init__(self, hit_on_S17=True):
+    def __init__(self, hit_on_S17):
         self.hand = Hand()
         self.show_all = False # Boolean to determine if a card should still be kept face down when displaying the dealers hand
         self.hit_on_S17 = hit_on_S17 # True means the dealer hits on a soft 17, False means they stand
@@ -250,7 +249,7 @@ class Game:
                             print("You cannot double down now.")
 
                 elif current_action == "split":
-                    if current_hand.can_split(len(self.player.hands), self.rules.max_hands):
+                    if current_hand.is_pair() and len(self.player.hands) < self.rules.max_hands:
                         new_hand = Hand()
                         current_hand.is_split = True
                         new_hand.is_split = True
