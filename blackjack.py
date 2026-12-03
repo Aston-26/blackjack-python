@@ -18,7 +18,7 @@ class Shoe:
 
     def __init__(self, deckcount, penetration=0.75):
         self.deckcount = int(deckcount)
-        self.penetration = penetration # real number on the interval [0, 1] to represent the fraction of the shoe to play before reshuffling
+        self.penetration = penetration
         self.cut_card_threshold = round(self.deckcount * 52 * (1 - self.penetration))
         self.cards = []
         self.reset_shoe()
@@ -98,7 +98,7 @@ class Hand:
         self.allow_split = True
         self.is_split_aces = False
 
-    def can_split(self, num_player_hands=1, max_hands=2):
+    def can_split(self, num_player_hands=1, max_hands=4):
         if not self.allow_split:
             return False
         if len(self.cards) == 2 and self.cards[0].rank == self.cards[1].rank:
@@ -131,17 +131,17 @@ class Player:
 
 
 class Dealer:
-    def __init__(self):
+    def __init__(self, hit_on_S17=True):
         self.hand = Hand()
         self.show_all = False # Boolean to determine if a card should still be kept face down when displaying the dealers hand
-        #self.hit_on_S17 = True
+        self.hit_on_S17 = hit_on_S17 # True means the dealer hits on a soft 17, False means they stand
 
     def dealer_action(self):
         score = self.hand.calculate_score()
         if score <= 16:
             action = "hit"
         elif score == 17:
-            if self.hand.is_soft:
+            if self.hand.is_soft and self.hit_on_S17:
                 action = "hit"
             else:
                 action = "stand"
@@ -149,17 +149,28 @@ class Dealer:
             action = "stand"
 
         return action
-    
+
+
+class Rules:
+    # stores all the rules for a game in one place so adding a new rule only needs a change here and wherever the rule is used
+    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False):
+        self.decks_in_shoe = decks_in_shoe
+        self.penetration = penetration # real number on the interval [0, 1] to represent the fraction of the shoe to play before reshuffling
+        self.max_hands = max_hands # maximum number of hands a player can have, i.e. 2 hands means 1 split is allowed per round
+        self.hit_on_S17 = hit_on_S17 # True means the dealer hits on a soft 17, False means they stand
+        self.hit_split_aces = hit_split_aces # True lets split aces be played like any other hand, standard casino rules only allow one more card each
+
 
 class Game:
-    def __init__(self, deckcount, player=None, is_simulation=False):
+    def __init__(self, rules, player=None, is_simulation=False):
         if player is None:
             self.player = Player()
         else:
             self.player = player
 
-        self.dealer = Dealer()
-        self.shoe = Shoe(deckcount)
+        self.rules = rules
+        self.dealer = Dealer(rules.hit_on_S17)
+        self.shoe = Shoe(rules.decks_in_shoe, rules.penetration)
         self.is_simulation = is_simulation # boolean where true represents this game is a simulation so do not display cards
 
     def setup_game(self): # deals initial cards and resets from previous rounds
@@ -239,13 +250,13 @@ class Game:
                             print("You cannot double down now.")
 
                 elif current_action == "split":
-                    if current_hand.can_split(len(self.player.hands)):
+                    if current_hand.can_split(len(self.player.hands), self.rules.max_hands):
                         new_hand = Hand()
                         current_hand.is_split = True
                         new_hand.is_split = True
 
                         # split aces only get one more card each, so mark both hands to stop the player from taking any further action on them
-                        if current_hand.cards[0].rank == "Ace":
+                        if current_hand.cards[0].rank == "Ace" and not self.rules.hit_split_aces:
                             current_hand.is_split_aces = True
                             new_hand.is_split_aces = True
 
@@ -338,7 +349,8 @@ if __name__ == "__main__":
     print("You can use \"double\" to double down, and \"surrender\" to surrender, but only on your first action for a hand")
     print("-" * 27)
 
-    mygame = Game(6) # small test to play the game
+    myrules = Rules(6) # change any of the arguments here to play with different rules, anything left out uses the default
+    mygame = Game(myrules) # small test to play the game
     print(f"Shoe cut card threshold: {mygame.shoe.cut_card_threshold}")
     results = mygame.play_round()
     print ("-" * 27)

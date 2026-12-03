@@ -1,12 +1,20 @@
-from blackjack import Game, Player
+from blackjack import Game, Player, Rules
 from tables import HARD_STRATEGY, SOFT_STRATEGY, PAIR_STRATEGY
 # import matplotlib - do this when ready to add graphs
 
-# CONSTANTS
+# simulation settings (can probably be a class when bankroll is added)
 NUMBER_OF_HANDS = 100000
-DECKS_IN_SHOE = 2
-# MAX_HANDS = 4 use this to control the maximum number of hands a player can have (resplitting control)
-# ideas to add when necessary - initial balance, bet amount, hit on soft 17 (here instead of in blackjack.py?), number of simulations, blackjack payout, when to reshuffle shoe etc.
+
+# rules used for each game in the simulation, see the Rules class in blackjack.py for what each rule means
+SIMULATION_GAME_RULES = Rules(
+    decks_in_shoe=2,
+    penetration=0.75,
+    max_hands=4,
+    hit_on_S17=True,
+    hit_split_aces=False
+)
+# ideas to add when necessary - initial balance, bet amount, number of simulations, blackjack payout etc.
+
 
 def never_bust_strategy(hand, dealer_upcard): # dealer_upcard will not be used, but for best OOP practices the main program should not be changed to check if the strategy being used requires this information or not
     score = hand.calculate_score()
@@ -20,9 +28,6 @@ def never_bust_strategy(hand, dealer_upcard): # dealer_upcard will not be used, 
         
     return "hit"
 
-#
-# max_hands is the maximum number of hands a player can currently have, i.e. 2 hands means 1 split is allowed per round
-#
 
 def basic_strategy(hand, dealer_upcard): # this function returns the mathematically optimal move every time
     dealer_card_value = dealer_upcard.get_card_value()
@@ -75,9 +80,9 @@ def basic_strategy(hand, dealer_upcard): # this function returns the mathematica
 
 
 
-def simulate(strategy, num_hands=NUMBER_OF_HANDS, deckcount=DECKS_IN_SHOE):
+def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
     player = Player(strategy)
-    game = Game(deckcount, player, True)
+    game = Game(rules, player, True)
 
     # consider a dedicated dataclass instead of a dictionary as I add support for tracking more metrics
     total_hands_played = 0
@@ -104,7 +109,7 @@ def simulate(strategy, num_hands=NUMBER_OF_HANDS, deckcount=DECKS_IN_SHOE):
 
 
 # small test
-results = simulate(basic_strategy)
+results = simulate(basic_strategy, SIMULATION_GAME_RULES)
 
 for key, pair in results.items():
     print(f"{key}: {pair}")
