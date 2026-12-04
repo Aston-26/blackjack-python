@@ -19,6 +19,7 @@ SIMULATION_GAME_RULES = Rules(
 def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
     player = Player(strategy)
     game = Game(rules, player, True)
+    total_payout = 0
 
     # consider a dedicated dataclass instead of a dictionary as I add support for tracking more metrics
     results = { "Player": 0,
@@ -27,6 +28,7 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
 
     for _ in range(num_hands):
         round_results = game.play_round()
+        total_payout += player.last_round_payout
 
         for outcome in round_results:
             if outcome == "Player":
@@ -39,6 +41,7 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
     # logically these print statements probably dont belong here so I will move them late
     print(f"Rounds played: {num_hands}")
     print(f"Total hands played: {sum(results.values())}") # every hand adds 1 to exactly one outcome, so the total is the sum of all outcomes
+    print(f"House edge: {-100 * total_payout / num_hands:.2f}%")
     return results
 
 

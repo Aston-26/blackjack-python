@@ -57,6 +57,7 @@ class Hand:
         self.is_split = False
         self.allow_split = True # this may seem similar to the last attribute but both are necessary
         self.is_split_aces = False # split aces only receive one more card each (standard casino rule)
+        self.bet = 0
         # maybe investigate how much allowing split aces reduces house edge
 
     def add_card(self, card):
@@ -97,6 +98,7 @@ class Hand:
         self.is_split = False
         self.allow_split = True
         self.is_split_aces = False
+        self.bet = 0
 
     def is_pair(self):
         if len(self.cards) == 2 and self.cards[0].rank == self.cards[1].rank:
@@ -117,6 +119,7 @@ class Player:
     def __init__(self, strategy=None):
         self.hands = [Hand()]
         self.strategy = strategy
+        self.last_round_payout = 0
 
     def player_action(self, dealer_upcard, current_hand=None):
         if current_hand == None: # if no current_hand is passed in we assume the player has not split so we use their first (and only) hand
@@ -152,12 +155,13 @@ class Dealer:
 
 class Rules:
     # stores all the rules for a game in one place so adding a new rule only needs a change here and wherever the rule is used
-    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False):
+    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False, blackjack_payout=1.5):
         self.decks_in_shoe = decks_in_shoe
         self.penetration = penetration # real number on the interval [0, 1] to represent the fraction of the shoe to play before reshuffling
         self.max_hands = max_hands # maximum number of hands a player can have, i.e. 2 hands means 1 split is allowed per round
         self.hit_on_S17 = hit_on_S17 # True means the dealer hits on a soft 17, False means they stand
         self.hit_split_aces = hit_split_aces # True lets split aces be played like any other hand, standard casino rules only allow one more card each
+        self.blackjack_payout = blackjack_payout
 
 
 class Game:
@@ -175,6 +179,7 @@ class Game:
     def setup_game(self): # deals initial cards and resets from previous rounds
         self.dealer.show_all = False
         self.player.hands = [Hand()]
+        self.player.hands[0].bet = 1
         self.dealer.hand.reset_hand()
 
         if self.shoe.check_reshuffle():
@@ -236,7 +241,7 @@ class Game:
                     if len(current_hand.cards) == 2:
                         current_hand.is_doubled = True
                         current_hand.add_card(self.shoe.draw_card())
-                        # when bet amount is added, put code here to double the bet amount
+                        current_hand.bet = current_hand.bet * 2
                         score = current_hand.calculate_score() # calculate score, because the break below means we will not otherwise calculate the new score of the hand
                         break # break out of loop to stop the player from hitting again after they double down
                     else:
@@ -253,6 +258,7 @@ class Game:
                         new_hand = Hand()
                         current_hand.is_split = True
                         new_hand.is_split = True
+                        new_hand.bet = current_hand.bet
 
                         # split aces only get one more card each, so mark both hands to stop the player from taking any further action on them
                         if current_hand.cards[0].rank == "Ace" and not self.rules.hit_split_aces:
@@ -273,7 +279,6 @@ class Game:
                 elif current_action == "surrender":
                     if len(current_hand.cards) == 2:
                         current_hand.is_surrendered = True
-                        # when bankroll is added, half the player bet and return it to them here
                         break
                     else:
                         print("You cannot surrender now")
@@ -327,6 +332,26 @@ class Game:
 
         return results
 
+    def calculate_payout(self, hand, outcome):
+        if hand.is_surrendered:
+            return -0.5 * hand.bet
+        elif outcome == "Player":
+            if hand.is_blackjack():
+                return self.rules.blackjack_payout * hand.bet
+            else:
+                return hand.bet
+        elif outcome == "Dealer":
+            return -hand.bet
+        else:
+            return 0
+
+    def settle_bets(self, results):
+        round_payout = 0
+        for i in range(len(results)):
+            round_payout += self.calculate_payout(self.player.hands[i], results[i])
+
+        self.player.last_round_payout = round_payout
+
     def play_round(self):
         self.setup_game()
 
@@ -339,7 +364,9 @@ class Game:
             self.player_turn()
             self.dealer_turn()
 
-        return self.determine_winner()
+        results = self.determine_winner()
+        self.settle_bets(results)
+        return results
 
 if __name__ == "__main__":
     print("Welcome!")
