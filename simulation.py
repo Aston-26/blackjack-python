@@ -1,5 +1,6 @@
 from blackjack import Game, Player, Rules
 from playing_strategies import never_bust_strategy, basic_strategy
+from betting_strategies import unit_bet
 # import matplotlib - do this when ready to add graphs
 
 # simulation settings (can probably be a class when bankroll is added)
@@ -13,13 +14,19 @@ SIMULATION_GAME_RULES = Rules(
     hit_on_S17=True,
     hit_split_aces=False
 )
-# ideas to add when necessary - initial balance, bet amount, number of simulations, blackjack payout etc.
+# ideas to add when possible - number of simulations, blackjack payout etc.
 
 
-def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
-    player = Player(strategy)
+def unit_bet_player(strategy, rules, num_hands):
+    # the most a player can lose in one round is every hand doubled and lost, so this balance can never run out
+    starting_balance = rules.max_hands * 2 * num_hands
+    return Player(strategy, unit_bet, starting_balance)
+
+
+def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
     game = Game(rules, player, True)
     total_payout = 0
+    rounds_played = 0
 
     # consider a dedicated dataclass instead of a dictionary as I add support for tracking more metrics
     results = { "Player": 0,
@@ -27,8 +34,12 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
             "Push": 0 }
 
     for _ in range(num_hands):
+        if player.balance <= 0:
+            break
+
         round_results = game.play_round()
         total_payout += player.last_round_payout
+        rounds_played += 1
 
         for outcome in round_results:
             if outcome == "Player":
@@ -39,16 +50,18 @@ def simulate(strategy, rules, num_hands=NUMBER_OF_HANDS):
                 results["Push"] += 1
 
     # logically these print statements probably dont belong here so I will move them late
-    print(f"Rounds played: {num_hands}")
+    print(f"Rounds played: {rounds_played}")
     print(f"Total hands played: {sum(results.values())}") # every hand adds 1 to exactly one outcome, so the total is the sum of all outcomes
-    print(f"House edge: {-100 * total_payout / num_hands:.2f}%")
+    print(f"House edge: {-100 * total_payout / rounds_played:.2f}%")
+    print(f"Final balance: {player.balance}")
     return results
 
 
 if __name__ == "__main__":
     
     # small test
-    results = simulate(basic_strategy, SIMULATION_GAME_RULES)
+    player = unit_bet_player(basic_strategy, SIMULATION_GAME_RULES, NUMBER_OF_HANDS)
+    results = simulate(player, SIMULATION_GAME_RULES)
 
     for key, pair in results.items():
         print(f"{key}: {pair}")

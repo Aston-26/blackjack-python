@@ -116,9 +116,11 @@ class Hand:
 
 
 class Player:
-    def __init__(self, strategy=None):
+    def __init__(self, strategy=None, betting_strategy=None, balance=1000):
         self.hands = [Hand()]
         self.strategy = strategy
+        self.betting_strategy = betting_strategy
+        self.balance = balance
         self.last_round_payout = 0
 
     def player_action(self, dealer_upcard, current_hand=None):
@@ -126,10 +128,17 @@ class Player:
             current_hand = self.hands[0]
 
         if self.strategy is None:
-            action = input("Enter player move (hit/stand/double/split/surrender): ")
+            action = input("Enter player move (hit/stand/double/split/surrender): ").strip().lower()
             return action
         else:
             return self.strategy(current_hand, dealer_upcard)
+
+    def get_bet(self):
+        if self.betting_strategy is None:
+            bet = int(input(f"Balance: {self.balance}. Enter bet amount: "))
+            return bet
+        else:
+            return self.betting_strategy(self)
 
 
 class Dealer:
@@ -179,7 +188,7 @@ class Game:
     def setup_game(self): # deals initial cards and resets from previous rounds
         self.dealer.show_all = False
         self.player.hands = [Hand()]
-        self.player.hands[0].bet = 1
+        self.place_bet()
         self.dealer.hand.reset_hand()
 
         if self.shoe.check_reshuffle():
@@ -189,7 +198,22 @@ class Game:
             self.player.hands[0].add_card(self.shoe.draw_card())
             self.dealer.hand.add_card(self.shoe.draw_card())
 
+    def place_bet(self):
+        bet = self.player.get_bet()
+
+        if self.is_simulation:
+            if bet > self.player.balance:
+                bet = self.player.balance
+        else:
+            while bet <= 0 or bet > self.player.balance:
+                print("Your bet must be more than 0 and no more than your balance")
+                bet = self.player.get_bet()
+
+        self.player.hands[0].bet = bet
+        self.player.balance -= bet
+
     def display_cards(self, current_hand_index=None):
+        print(f"Balance: {self.player.balance}")
         print("----- Players hand(s) -----")
         for i in range(len(self.player.hands)):
             hand = self.player.hands[i]
@@ -207,6 +231,7 @@ class Game:
                 print("Score:", score, "; Bust")
             else:
                 print("Score:", score)
+            print("Bet:", hand.bet)
             print() # add empty line for readability
 
         print("------ Dealers hand -------")
@@ -238,12 +263,18 @@ class Game:
                     break
 
                 elif current_action == "double":
-                    if len(current_hand.cards) == 2:
+                    if len(current_hand.cards) == 2 and self.player.balance >= current_hand.bet:
                         current_hand.is_doubled = True
                         current_hand.add_card(self.shoe.draw_card())
+                        self.player.balance -= current_hand.bet
                         current_hand.bet = current_hand.bet * 2
                         score = current_hand.calculate_score() # calculate score, because the break below means we will not otherwise calculate the new score of the hand
                         break # break out of loop to stop the player from hitting again after they double down
+                    elif len(current_hand.cards) == 2:
+                        if self.is_simulation:
+                            current_hand.add_card(self.shoe.draw_card())
+                        else:
+                            print("You do not have enough balance to double down")
                     else:
                         if self.is_simulation:
                             # defensive coding, if a strategy in simulation returns double when it shouldn't, the move is instead defaulted to hit
@@ -254,11 +285,12 @@ class Game:
                             print("You cannot double down now.")
 
                 elif current_action == "split":
-                    if current_hand.is_pair() and len(self.player.hands) < self.rules.max_hands:
+                    if current_hand.is_pair() and len(self.player.hands) < self.rules.max_hands and self.player.balance >= current_hand.bet:
                         new_hand = Hand()
                         current_hand.is_split = True
                         new_hand.is_split = True
                         new_hand.bet = current_hand.bet
+                        self.player.balance -= new_hand.bet
 
                         # split aces only get one more card each, so mark both hands to stop the player from taking any further action on them
                         if current_hand.cards[0].rank == "Ace" and not self.rules.hit_split_aces:
@@ -348,7 +380,10 @@ class Game:
     def settle_bets(self, results):
         round_payout = 0
         for i in range(len(results)):
-            round_payout += self.calculate_payout(self.player.hands[i], results[i])
+            hand = self.player.hands[i]
+            payout = self.calculate_payout(hand, results[i])
+            self.player.balance += hand.bet + payout
+            round_payout += payout
 
         self.player.last_round_payout = round_payout
 
@@ -370,7 +405,6 @@ class Game:
 
 if __name__ == "__main__":
     print("Welcome!")
-    # to make the code a bit simpler to read I have left .strip().lower() off user input, so it is their responsibility to enter their move correctly, I may change this later
     print("To play blackjack here, simply enter your move as hit/stand/double/surrender/split exactly as written here (lowercase with no spaces)")
     print("You can use \"double\" to double down, and \"surrender\" to surrender, but only on your first action for a hand")
     print("-" * 27)
@@ -386,6 +420,8 @@ if __name__ == "__main__":
         hand_outcome = results[i]
         
         if hand_outcome == "Push":
-            print("Hand", i + 1, ": Push; bet returned") # in the case of a push the player keeps their bet, so I will put that in the message even though there is no support for betting yet
+            print("Hand", i + 1, ": Push; bet returned")
         else:
             print("Hand", i + 1, ":", hand_outcome, "wins")
+
+    print("Balance:", mygame.player.balance)
