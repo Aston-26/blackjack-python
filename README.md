@@ -8,9 +8,8 @@ I will update this with the results of my simulations and graphs using Matplotli
 - Command line Blackjack with core game rules and a basic simulation
 - Full support for simulation up to any number of hands with adjustable rules
 - Dealer's second card is hidden until the player has finished their turn
-- Dealer hits on a soft 17
-- Supports any number of decks in shoe
-- Player and dealer logic with standard outcomes
+- Support for changing rules
+- Balance and bet sizing
 
 ## TODO
 - Add bankroll and variable bet amounts
