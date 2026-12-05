@@ -184,7 +184,7 @@ class Dealer:
 
 class Rules:
     # stores all the rules for a game in one place so adding a new rule only needs a change here and wherever the rule is used
-    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False, blackjack_payout=1.5, min_bet=0):
+    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False, blackjack_payout=1.5, min_bet=0, max_bet=100):
         self.decks_in_shoe = decks_in_shoe
         self.penetration = penetration # real number on the interval [0, 1] to represent the fraction of the shoe to play before reshuffling
         self.max_hands = max_hands # maximum number of hands a player can have, i.e. 2 hands means 1 split is allowed per round
@@ -192,6 +192,7 @@ class Rules:
         self.hit_split_aces = hit_split_aces # True lets split aces be played like any other hand, standard casino rules only allow one more card each
         self.blackjack_payout = blackjack_payout
         self.min_bet = min_bet
+        self.max_bet = max_bet
 
 
 class Game:
@@ -227,17 +228,29 @@ class Game:
         else:
             return False
 
+    def bet_is_valid(self, bet):
+        if bet <= 0 or bet < self.rules.min_bet or bet > self.player.balance:
+            return False
+        elif self.rules.max_bet is not None and bet > self.rules.max_bet:
+            return False
+        else:
+            return True
+
     def place_bet(self):
         bet = self.player.get_bet()
 
         if self.is_simulation:
             if bet < self.rules.min_bet:
                 bet = self.rules.min_bet
+            if self.rules.max_bet is not None and bet > self.rules.max_bet:
+                bet = self.rules.max_bet
             if bet > self.player.balance:
                 bet = self.player.balance
         else:
-            while bet <= 0 or bet < self.rules.min_bet or bet > self.player.balance:
-                if self.rules.min_bet > 0:
+            while not self.bet_is_valid(bet):
+                if self.rules.max_bet is not None:
+                    print(f"Your bet must be between {max(self.rules.min_bet, 1)} and {self.rules.max_bet}, and no more than your balance")
+                elif self.rules.min_bet > 0:
                     print(f"Your bet must be at least {self.rules.min_bet} and no more than your balance")
                 else:
                     print("Your bet must be more than 0 and no more than your balance")
@@ -444,7 +457,7 @@ if __name__ == "__main__":
     print("You can use \"double\" to double down, and \"surrender\" to surrender, but only on your first action for a hand")
     print("-" * 27)
 
-    myrules = Rules(6) # change any of the arguments here to play with different rules, anything left out uses the default
+    myrules = Rules(6, max_bet=None) # change any of the arguments here to play with different rules, anything left out uses the default
     mygame = Game(myrules) # small test to play the game
     print(f"Shoe cut card threshold: {mygame.shoe.cut_card_threshold}")
 

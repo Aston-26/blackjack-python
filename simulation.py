@@ -1,6 +1,6 @@
 from blackjack import Game, Player, Rules
 from playing_strategies import never_bust_strategy, basic_strategy
-from betting_strategies import unit_bet, hi_lo_bet
+from betting_strategies import unit_bet, hi_lo_bet, kelly_bet
 # import matplotlib - do this when ready to add graphs
 
 # simulation settings (can probably be a class when bankroll is added)
@@ -25,6 +25,14 @@ def unit_bet_player(strategy, rules, num_hands):
 
 def hi_lo_unit_bet(player):
     return hi_lo_bet(player, 1)
+
+
+def half_kelly_bet(player):
+    return kelly_bet(player, 0.5)
+
+
+def full_kelly_bet(player):
+    return kelly_bet(player, 1)
 
 
 def counting_player(strategy, rules, num_hands):

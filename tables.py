@@ -99,3 +99,21 @@ PAIR_STRATEGY = {
     # Aces (always split)
     ("Ace", 2): "P", ("Ace", 3): "P", ("Ace", 4): "P", ("Ace", 5): "P", ("Ace", 6): "P", ("Ace", 7): "P", ("Ace", 8): "P", ("Ace", 9): "P", ("Ace", 10): "P", ("Ace", 11): "P"
 }
+
+# observed player edge at each true count from a 100M round simulation I ran using default rules from Rules
+# true counts from 0 to 6, 6 represents 6 or higher, negative true counts left off as they always have a negative edge for the player (under any normal rules)
+# each value is accurate to (at worst) +-0.2% at the 95% CI
+# IMPORTANT - as these are from a simulation, these edges are only valid for the standard house rules
+HI_LO_EDGES = {
+    0: -0.0036,
+    1: 0.0016,
+    2: 0.0064,
+    3: 0.0113,
+    4: 0.0155,
+    5: 0.0186,
+    6: 0.0264
+}
+
+# similar warnings apply here as for HI_LO_EDGES, and this number came from an 8M round simulation with the same rules (only looking at positive edges)
+# this number is consistent with standard published figures (of standard deviation, but of course var. = (s.d.)^2)
+HAND_VARIANCE = 1.3
