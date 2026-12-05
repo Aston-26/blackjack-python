@@ -21,6 +21,7 @@ class Shoe:
         self.penetration = penetration
         self.cut_card_threshold = round(self.deckcount * 52 * (1 - self.penetration))
         self.cards = []
+        self.running_count = 0
         self.reset_shoe()
 
     def fill_shoe(self):
@@ -36,9 +37,26 @@ class Shoe:
         self.cards = [] # ensure when this function is called multiple times it clears all previous cards leftover
         self.fill_shoe()
         self.shuffle_shoe()
+        self.running_count = 0
 
     def draw_card(self):
-        return self.cards.pop()
+        card = self.cards.pop()
+        self.update_count(card)
+        return card
+
+    def update_count(self, card):
+        value = card.get_card_value()
+
+        # card values are based on the Hi-Lo counting system
+        # if I add different systems like Zen count in the future this will need changing
+        if value <= 6:
+            self.running_count += 1
+        elif value >= 10:
+            self.running_count -= 1
+
+    def true_count(self):
+        decks_remaining = len(self.cards) / 52
+        return self.running_count / decks_remaining
 
     def check_reshuffle(self):
         if len(self.cards) <= self.cut_card_threshold:
@@ -123,6 +141,7 @@ class Player:
         self.balance = balance
         self.last_bet = 0
         self.last_round_payout = 0
+        self.true_count = 0 # the player holds the true count to pass it to strategies later, even though logically the Shoe holds the true count
 
     def player_action(self, dealer_upcard, current_hand=None):
         if current_hand == None: # if no current_hand is passed in we assume the player has not split so we use their first (and only) hand
@@ -190,11 +209,13 @@ class Game:
     def setup_game(self): # deals initial cards and resets from previous rounds
         self.dealer.show_all = False
         self.player.hands = [Hand()]
-        self.place_bet()
-        self.dealer.hand.reset_hand()
 
         if self.shoe.check_reshuffle():
             self.shoe.reset_shoe()
+
+        self.player.true_count = self.shoe.true_count()
+        self.place_bet()
+        self.dealer.hand.reset_hand()
 
         for _ in range(2):
             self.player.hands[0].add_card(self.shoe.draw_card())

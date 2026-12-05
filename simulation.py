@@ -1,6 +1,6 @@
 from blackjack import Game, Player, Rules
 from playing_strategies import never_bust_strategy, basic_strategy
-from betting_strategies import unit_bet
+from betting_strategies import unit_bet, hi_lo_bet
 # import matplotlib - do this when ready to add graphs
 
 # simulation settings (can probably be a class when bankroll is added)
@@ -21,6 +21,16 @@ def unit_bet_player(strategy, rules, num_hands):
     # the most a player can lose in one round is every hand doubled and lost, so this balance can never run out
     starting_balance = rules.max_hands * 2 * num_hands
     return Player(strategy, unit_bet, starting_balance)
+
+
+def hi_lo_unit_bet(player):
+    return hi_lo_bet(player, 1)
+
+
+def counting_player(strategy, rules, num_hands):
+    # see unit_bet_player for similar logic on why I chose this number, this balance can never run out
+    starting_balance = 12 * rules.max_hands * 2 * num_hands
+    return Player(strategy, hi_lo_unit_bet, starting_balance)
 
 
 def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
@@ -65,5 +75,10 @@ if __name__ == "__main__":
     player = unit_bet_player(basic_strategy, SIMULATION_GAME_RULES, NUMBER_OF_HANDS)
     results = simulate(player, SIMULATION_GAME_RULES)
 
+    print("-" * 27)
     for key, pair in results.items():
         print(f"{key}: {pair}")
+
+    print("-" * 27)
+    counter = counting_player(basic_strategy, SIMULATION_GAME_RULES, NUMBER_OF_HANDS)
+    results = simulate(counter, SIMULATION_GAME_RULES)

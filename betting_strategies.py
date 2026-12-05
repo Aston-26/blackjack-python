@@ -19,3 +19,19 @@ def martingale_bet(player, base_bet):
         return player.last_bet * 2
     else:
         return base_bet
+
+
+def hi_lo_bet(player, base_bet):
+    # rounding down, generally what a counter would do (at least for this simple test)
+    true_count = int(player.true_count)
+
+    # these bet sizes are just what I found online in basic counting, they are likely not the true optimal bet sizes
+    # I think part of the reason they are not truly optimal sizes is that casinos will back off a player changing their bet spread too much
+    if true_count <= 1:
+        return base_bet
+    elif true_count == 2:
+        return base_bet * 4
+    elif true_count == 3:
+        return base_bet * 8
+    else:
+        return base_bet * 12

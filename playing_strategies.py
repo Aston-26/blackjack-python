@@ -2,6 +2,8 @@ from tables import HARD_STRATEGY, SOFT_STRATEGY, PAIR_STRATEGY
 
 # each playing strategy takes in the hand being played and the dealers upcard, and returns a move (hit/stand/double/split/surrender)
 
+# I want to add deviations for counting here next
+
 def never_bust_strategy(hand, dealer_upcard): # dealer_upcard will not be used, but for best OOP practices the main program should not be changed to check if the strategy being used requires this information or not
     score = hand.calculate_score()
 
