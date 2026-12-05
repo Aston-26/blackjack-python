@@ -1,12 +1,5 @@
 import random
 
-## add bankroll in 3 stages
-## step 1 - stages 1, 2 3  bets/balance/payouts
-## step 2 - stage 4         betting strategies and fixing simulation.py functions to work with bet amounts if necessary
-## for step 3 can also leave simulation.py functions as they are as those are to see strategy edge, not betting amound
-## hence maybe a way to run them with no bet would be good, just their winrate, or this could be achieved by running with an arbitrary bet and ignoring the payout
-## step 3 - stage 5         table limits / other house rules
-## step 4 - stage 6
 
 class Card:
     card_value = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, "Jack": 10, "Queen": 10, "King": 10, "Ace": 11} # An ace is given value 11 but it can also be 1, this is handled later in the code
@@ -172,13 +165,14 @@ class Dealer:
 
 class Rules:
     # stores all the rules for a game in one place so adding a new rule only needs a change here and wherever the rule is used
-    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False, blackjack_payout=1.5):
+    def __init__(self, decks_in_shoe=6, penetration=0.75, max_hands=4, hit_on_S17=True, hit_split_aces=False, blackjack_payout=1.5, min_bet=0):
         self.decks_in_shoe = decks_in_shoe
         self.penetration = penetration # real number on the interval [0, 1] to represent the fraction of the shoe to play before reshuffling
         self.max_hands = max_hands # maximum number of hands a player can have, i.e. 2 hands means 1 split is allowed per round
         self.hit_on_S17 = hit_on_S17 # True means the dealer hits on a soft 17, False means they stand
         self.hit_split_aces = hit_split_aces # True lets split aces be played like any other hand, standard casino rules only allow one more card each
         self.blackjack_payout = blackjack_payout
+        self.min_bet = min_bet
 
 
 class Game:
@@ -206,15 +200,26 @@ class Game:
             self.player.hands[0].add_card(self.shoe.draw_card())
             self.dealer.hand.add_card(self.shoe.draw_card())
 
+    def player_can_bet(self):
+        if self.player.balance > 0 and self.player.balance >= self.rules.min_bet:
+            return True
+        else:
+            return False
+
     def place_bet(self):
         bet = self.player.get_bet()
 
         if self.is_simulation:
+            if bet < self.rules.min_bet:
+                bet = self.rules.min_bet
             if bet > self.player.balance:
                 bet = self.player.balance
         else:
-            while bet <= 0 or bet > self.player.balance:
-                print("Your bet must be more than 0 and no more than your balance")
+            while bet <= 0 or bet < self.rules.min_bet or bet > self.player.balance:
+                if self.rules.min_bet > 0:
+                    print(f"Your bet must be at least {self.rules.min_bet} and no more than your balance")
+                else:
+                    print("Your bet must be more than 0 and no more than your balance")
                 bet = self.player.get_bet()
 
         self.player.hands[0].bet = bet
@@ -421,16 +426,29 @@ if __name__ == "__main__":
     myrules = Rules(6) # change any of the arguments here to play with different rules, anything left out uses the default
     mygame = Game(myrules) # small test to play the game
     print(f"Shoe cut card threshold: {mygame.shoe.cut_card_threshold}")
-    results = mygame.play_round()
-    print ("-" * 27)
 
-    # enumerate should work here, maybe add that later
-    for i in range(len(results)):
-        hand_outcome = results[i]
-        
-        if hand_outcome == "Push":
-            print("Hand", i + 1, ": Push; bet returned")
+    play_again = "yes"
+    while play_again == "yes" and mygame.player_can_bet():
+        results = mygame.play_round()
+        print ("-" * 27)
+
+        # enumerate should work here, maybe add that later
+        for i in range(len(results)):
+            hand_outcome = results[i]
+            
+            if hand_outcome == "Push":
+                print("Hand", i + 1, ": Push; bet returned")
+            else:
+                print("Hand", i + 1, ":", hand_outcome, "wins")
+
+        print("Balance:", mygame.player.balance)
+
+        if mygame.player_can_bet():
+            play_again = input("Play another round? (yes/no): ").strip().lower()
+            while play_again != "yes" and play_again != "no":
+                print("Please enter yes or no")
+                play_again = input("Play another round? (yes/no): ").strip().lower()
         else:
-            print("Hand", i + 1, ":", hand_outcome, "wins")
+            print("You do not have enough balance to bet again. Game over.")
 
-    print("Balance:", mygame.player.balance)
+    print("Thanks for playing! Final balance:", mygame.player.balance)

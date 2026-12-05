@@ -54,7 +54,7 @@ def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
     # logically these print statements probably dont belong here so I will move them later
     print(f"Rounds played: {rounds_played}")
     print(f"Total hands played: {sum(results.values())}") # every hand adds 1 to exactly one outcome, so the total is the sum of all outcomes
-    print(f"House edge: {-100 * total_payout / total_bet:.2f}%")
+    print(f"Observed house edge: {-100 * total_payout / total_bet:.2f}%")
     print(f"Final balance: {player.balance}")
     return results
 
