@@ -1,5 +1,12 @@
 import random
 
+## add bankroll in 3 stages
+## step 1 - stages 1, 2 3  bets/balance/payouts
+## step 2 - stage 4         betting strategies and fixing simulation.py functions to work with bet amounts if necessary
+## for step 3 can also leave simulation.py functions as they are as those are to see strategy edge, not betting amound
+## hence maybe a way to run them with no bet would be good, just their winrate, or this could be achieved by running with an arbitrary bet and ignoring the payout
+## step 3 - stage 5         table limits / other house rules
+## step 4 - stage 6
 
 class Card:
     card_value = {"2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, "Jack": 10, "Queen": 10, "King": 10, "Ace": 11} # An ace is given value 11 but it can also be 1, this is handled later in the code
@@ -121,6 +128,7 @@ class Player:
         self.strategy = strategy
         self.betting_strategy = betting_strategy
         self.balance = balance
+        self.last_bet = 0
         self.last_round_payout = 0
 
     def player_action(self, dealer_upcard, current_hand=None):
@@ -211,6 +219,7 @@ class Game:
 
         self.player.hands[0].bet = bet
         self.player.balance -= bet
+        self.player.last_bet = bet
 
     def display_cards(self, current_hand_index=None):
         print(f"Balance: {self.player.balance}")

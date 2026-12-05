@@ -26,6 +26,7 @@ def unit_bet_player(strategy, rules, num_hands):
 def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
     game = Game(rules, player, True)
     total_payout = 0
+    total_bet = 0
     rounds_played = 0
 
     # consider a dedicated dataclass instead of a dictionary as I add support for tracking more metrics
@@ -39,6 +40,7 @@ def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
 
         round_results = game.play_round()
         total_payout += player.last_round_payout
+        total_bet += player.last_bet
         rounds_played += 1
 
         for outcome in round_results:
@@ -49,10 +51,10 @@ def simulate(player, rules, num_hands=NUMBER_OF_HANDS):
             else:
                 results["Push"] += 1
 
-    # logically these print statements probably dont belong here so I will move them late
+    # logically these print statements probably dont belong here so I will move them later
     print(f"Rounds played: {rounds_played}")
     print(f"Total hands played: {sum(results.values())}") # every hand adds 1 to exactly one outcome, so the total is the sum of all outcomes
-    print(f"House edge: {-100 * total_payout / rounds_played:.2f}%")
+    print(f"House edge: {-100 * total_payout / total_bet:.2f}%")
     print(f"Final balance: {player.balance}")
     return results
 
