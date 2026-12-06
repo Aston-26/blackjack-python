@@ -3,9 +3,10 @@
 # S means stand
 # D means double if allowed, otherwise hit
 # Ds means double if allowed, otherwise stand
-# P means split (this could also be called Sp but P is more common is basic strategy tables)
+# P means split (this could also be called Sp but P is more common in basic strategy tables)
 # 11 represents an ace here, the logic ensures soft/hard hands are handled appropriately
 # I would like to include tables for surrender but I will come back to that
+# IMPORTANT - These tables are assuming all the default rules found in Rules in blackjack.py, there will be small changes depending on specific house rules
 
 HARD_STRATEGY = {
     # Hard Totals 4 to 8 (always Hit)
@@ -60,8 +61,8 @@ SOFT_STRATEGY = {
     # Soft 18 (double vs 2-6 otherwise stand, stand vs 7-8, hit vs 9-A)
     (18, 2): "Ds", (18, 3): "Ds", (18, 4): "Ds", (18, 5): "Ds", (18, 6): "Ds", (18, 7): "S", (18, 8): "S", (18, 9): "H", (18, 10): "H", (18, 11): "H",
 
-    # Soft 19+ (always stand)
-    (19, 2): "S", (19, 3): "S", (19, 4): "S", (19, 5): "S", (19, 6): "S", (19, 7): "S", (19, 8): "S", (19, 9): "S", (19, 10): "S", (19, 11): "S",
+    # Soft 19+
+    (19, 2): "S", (19, 3): "S", (19, 4): "S", (19, 5): "S", (19, 6): "Ds", (19, 7): "S", (19, 8): "S", (19, 9): "S", (19, 10): "S", (19, 11): "S",
     (20, 2): "S", (20, 3): "S", (20, 4): "S", (20, 5): "S", (20, 6): "S", (20, 7): "S", (20, 8): "S", (20, 9): "S", (20, 10): "S", (20, 11): "S",
     (21, 2): "S", (21, 3): "S", (21, 4): "S", (21, 5): "S", (21, 6): "S", (21, 7): "S", (21, 8): "S", (21, 9): "S", (21, 10): "S", (21, 11): "S"
 }
