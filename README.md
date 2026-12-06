@@ -1,5 +1,5 @@
 # Blackjack & Simulation
-My implementation of Blackjack in Python. It can play Blackjack in the command line or simulate millions of rounds with different house rules, playing strategies and betting strategies, including Hi-Lo card counting and Kelly criterion bet sizing.
+My implementation of Blackjack in Python. You can play Blackjack in the command line or simulate millions of rounds with different house rules, playing strategies and betting strategies, including Hi-Lo card counting and Kelly criterion bet sizing.
 
 ## Motivation
 I initially started this as a personal project to practise writing clear and well structured object-oriented code. Once I could simulate games, comparing the observed results to the expected values became the most interesting part. When my simulated push rate came out about 0.8% too high, far past the roughly ±0.05% noise, it led me to a bug in how blackjacks were handled (see ANALYSIS.md), and from there the project grew into card counting, bet sizing and bankroll risk. Along the way I learnt a lot about large scale Monte Carlo simulations, how observed results converge to their true values, and how to tell a real edge from random noise.
