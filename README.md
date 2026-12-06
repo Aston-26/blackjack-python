@@ -2,10 +2,7 @@
 My implementation of Blackjack in Python. It can play Blackjack in the command line or simulate millions of rounds with different house rules, playing strategies and betting strategies, including Hi-Lo card counting and Kelly criterion bet sizing.
 
 ## Motivation
-I initally developed this as a personal project to practice writing clear and well structured object-oriented code. As I kept going, writing and observing simulations was very interesting, so I kept adding more and it has become a project where I learnt a lot about large scale simulations, convergence of observed results to true values, monte carlo approximations, and much more. Please see ANALYSIS.md for a full breakdown of what I found.
-
-## Motivation
-I initially started this as a personal project to practise writing clear and well structured object-oriented code. Once I could simulate games, comparing the observed results to the expected values became the most interesting part. When my win/loss numbers didn't match the expected values, it led me to find small logic bugs in my code, and from there the project grew into card counting, bet sizing and bankroll risk. Along the way I learnt a lot about large scale Monte Carlo simulations, how observed results converge to their true values, and how to tell a real edge from random noise.
+I initially started this as a personal project to practise writing clear and well structured object-oriented code. Once I could simulate games, comparing the observed results to the expected values became the most interesting part. When my simulated push rate came out about 0.8% too high, far past the roughly ±0.05% noise, it led me to a bug in how blackjacks were handled (see ANALYSIS.md), and from there the project grew into card counting, bet sizing and bankroll risk. Along the way I learnt a lot about large scale Monte Carlo simulations, how observed results converge to their true values, and how to tell a real edge from random noise.
 
 ## Key findings
 - Basic strategy house edge of 0.64% ± 0.02% (95% CI) over 100M rounds, matching published figures for these rules
@@ -19,7 +16,7 @@ All results use the default rules: 6 decks, 75% penetration, dealer hits soft 17
 
 ## Features
 - Game: Full command line support to just play blackjack yourself
-- Rules: Rules can be changed in the Rules class easily, with the default values being the most common casino rules (see bottom of key findings above)
+- Rules: Rules can be changed in the `Rules` class easily, with the default values being the most common casino rules (see bottom of key findings above)
 - Simulation: Can be played for any number of rounds, displays house edge as well as win, loss and push counts
 - Card Counting: The Hi-Lo card counting system is implemented, and be ran in a simulation (found in betting_strategies.py with a 1 to 12 bet spread)
 - Playing strategies: Support for automatic running of basic strategy and a simple never bust strategy
