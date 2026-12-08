@@ -40,7 +40,7 @@ def hi_lo_bet(player, base_bet):
         return base_bet * 12
 
 
-# IMPORTANT - These bets are only valid on the standard rules in the Rules class
+# IMPORTANT - These bets are only valid with the standard rules in the Rules class
 # see README (when updated) for information as to why this is the case
 def kelly_bet(player, fraction):
     true_count = math.floor(player.true_count)
